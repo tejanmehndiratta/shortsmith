@@ -12,19 +12,123 @@ Shortsmith turns long videos into captioned vertical shorts. It runs on your own
 - Lets you edit the trim, captions, text and look of each clip
 - Schedules clips, and watches channels for new uploads
 
+## Requirements
+
+Shortsmith is developed and tested on Windows 11. Its dependencies are also available for macOS and Linux, but it has not been tested there yet.
+
+| What | Why | Needed? |
+|---|---|---|
+| [Git](https://git-scm.com/downloads) | Downloads Shortsmith | Yes |
+| [uv](https://docs.astral.sh/uv/getting-started/installation/) | Installs Python 3.13 and the Python packages for you | Yes |
+| [FFmpeg](https://ffmpeg.org/download.html) with libass | Reads and renders video, and draws the captions | Yes |
+| [Node.js](https://nodejs.org) 22 or newer, or [Deno](https://deno.com) 2.3 or newer | Downloads from YouTube | Only for YouTube links |
+| [Ollama](https://ollama.com/download) with a chat model | Picks better moments, writes titles and translates captions | Recommended |
+
+You also need about 1 GB of free disk space for the packages and speech model, plus room for your videos. The language model suggested below takes about 5 GB more. No graphics card is needed.
+
 ## Install
 
-You need [FFmpeg](https://ffmpeg.org/download.html) with libass, [uv](https://docs.astral.sh/uv/), and Python 3.11 to 3.13 (uv can install it). [Ollama](https://ollama.com) with any chat model is recommended. YouTube links also need Node.js or Deno.
+### 1. Install the required programs
+
+**Windows** (PowerShell)
+
+```powershell
+winget install -e --id Git.Git
+winget install -e --id astral-sh.uv
+winget install -e --id Gyan.FFmpeg
+winget install -e --id OpenJS.NodeJS.LTS
+winget install -e --id Ollama.Ollama
+```
+
+**macOS** (with [Homebrew](https://brew.sh))
+
+```bash
+brew install git uv node ffmpeg-full
+echo 'export PATH="$(brew --prefix ffmpeg-full)/bin:$PATH"' >> ~/.zshrc
+```
+
+Use `ffmpeg-full`, because Homebrew's regular `ffmpeg` does not include libass. Get Ollama from [its download page](https://ollama.com/download).
+
+**Ubuntu or Debian**
+
+```bash
+sudo apt update
+sudo apt install -y git ffmpeg curl unzip
+curl -LsSf https://astral.sh/uv/install.sh | sh
+curl -fsSL https://deno.land/install.sh | sh
+curl -fsSL https://ollama.com/install.sh | sh
+```
+
+This uses Deno because the Node.js in the system packages is often too old. If you already have Node.js, make sure it is version 22 or newer.
+
+**Then close your terminal and open a new one**, so it can find the new programs. Check that these commands each print a version:
 
 ```
+git --version
+uv --version
+ffmpeg -version
+```
+
+### 2. Download and install Shortsmith
+
+```
+git clone https://github.com/tejanmehndiratta/shortsmith.git
+cd shortsmith
 uv venv --python 3.13
 uv pip install -e .
+```
+
+### 3. Get a language model (recommended)
+
+With Ollama running, download a chat model. For example:
+
+```
+ollama pull gemma4:e2b
+```
+
+Shortsmith uses your smallest installed Ollama model unless you name one on the Settings page. Without a language model, it falls back to a simple keyword and pacing score, and it cannot translate.
+
+## Run
+
+In the `shortsmith` folder:
+
+```
 uv run --no-sync shortsmith
 ```
 
-Open http://127.0.0.1:8484. The first job downloads the speech model.
+Open http://127.0.0.1:8484 in your browser. Keep the terminal open while you use Shortsmith, and press `Ctrl+C` in it to stop. Scheduled clips and channel checks only run while Shortsmith is running.
 
-Without a language model, Shortsmith falls back to a simple keyword and pacing score, and it cannot translate.
+To use another port, add `--port 9000`.
+
+### Make your first clips
+
+1. On the **New** page, paste a video link or choose a video file. The video must contain speech.
+2. Pick your options and start the job. The first job also downloads the speech model (about 150 MB), so it takes longer.
+3. Open the project to watch, edit and download the finished clips.
+
+## Update
+
+Stop Shortsmith, then run this in the `shortsmith` folder:
+
+```
+git pull
+uv pip install -U -e .
+```
+
+## Uninstall
+
+Delete the `shortsmith` folder. Your projects, clips and settings are kept separately in `.shortsmith` in your home folder, so delete that too if you no longer want them. Speech models are in `.cache/huggingface/hub` in your home folder, which other AI tools may share.
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `ffmpeg was not found` | Install FFmpeg, then open a new terminal. |
+| Rendering fails with an error about the `ass` filter | Your FFmpeg probably lacks libass. On macOS, use `ffmpeg-full` as shown above. On Windows, use the `Gyan.FFmpeg` package. |
+| A YouTube link fails | Check that Node.js is version 22 or newer (`node --version`) or that Deno is installed. Then update the downloader with `uv pip install -U "yt-dlp[default]"` and restart Shortsmith. |
+| Clip choices are basic, or translation fails | Make sure Ollama is running and `ollama list` shows a chat model. |
+| The port is already in use | Start with another one, such as `--port 9000`. |
+| Transcription is slow or inaccurate | On the Settings page, choose a smaller speech model for speed or a larger one for accuracy. |
 
 ## Settings
 
