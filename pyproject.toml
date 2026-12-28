@@ -1,0 +1,24 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "shortsmith"
+version = "0.1.0"
+description = "Open-source, self-hosted tool that turns long videos into captioned vertical shorts"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11,<3.14"
+dependencies = ["fastapi", "uvicorn[standard]", "python-multipart", "faster-whisper", "opencv-python-headless", "yt-dlp[default]", "httpx"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+shortsmith = "shortsmith.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["shortsmith"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
